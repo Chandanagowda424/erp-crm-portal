@@ -55,6 +55,25 @@ export default function ChallanDetail() {
     }
   };
 
+  const handleDownloadPDF = async () => {
+    if (!id) return;
+    try {
+      const response = await challanApi.downloadPDF(id);
+      const blob = new Blob([response.data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Challan-${challan?.challanNumber || id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      showToast('PDF downloaded successfully', 'success');
+    } catch {
+      showToast('Failed to download PDF', 'error');
+    }
+  };
+
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 }).format(amount);
 
@@ -77,6 +96,9 @@ export default function ChallanDetail() {
         </div>
         <div className="page-header-actions">
           <button className="btn btn-secondary" onClick={() => navigate('/challans')}>← Back</button>
+          <button className="btn btn-primary" onClick={handleDownloadPDF}>
+            📄 Download PDF
+          </button>
           {challan.status === 'DRAFT' && hasRole('ADMIN', 'SALES') && (
             <button className="btn btn-success" onClick={handleConfirm} disabled={isActioning}>
               ✓ Confirm Challan

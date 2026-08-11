@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { challanController } from '../controllers/challan.controller';
+import { invoiceService } from '../services/invoice.service';
 import { authenticate } from '../middleware/auth';
 import { authorize } from '../middleware/role';
 import { validate } from '../middleware/validate';
@@ -16,6 +17,15 @@ router.get('/', authorize('ADMIN', 'SALES', 'ACCOUNTS'), (req, res, next) => cha
 // GET /api/challans/:id - Admin, Sales, Accounts
 router.get('/:id', authorize('ADMIN', 'SALES', 'ACCOUNTS'), (req, res, next) => challanController.getById(req, res, next));
 
+// GET /api/challans/:id/pdf - Download challan as PDF invoice
+router.get('/:id/pdf', authorize('ADMIN', 'SALES', 'ACCOUNTS'), async (req, res, next) => {
+  try {
+    await invoiceService.generateChallanPDF(req.params.id as string, res);
+  } catch (error) {
+    next(error);
+  }
+});
+
 // POST /api/challans - Admin, Sales
 router.post('/', authorize('ADMIN', 'SALES'), validate(createChallanSchema), (req, res, next) => challanController.create(req, res, next));
 
@@ -29,3 +39,4 @@ router.patch('/:id/confirm', authorize('ADMIN', 'SALES'), (req, res, next) => ch
 router.patch('/:id/cancel', authorize('ADMIN'), (req, res, next) => challanController.cancel(req, res, next));
 
 export default router;
+

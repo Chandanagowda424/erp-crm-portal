@@ -60,4 +60,7 @@ export const challanApi = {
 
   cancel: (id: string) =>
     client.patch<Challan>(`/challans/${id}/cancel`),
+
+  downloadPDF: (id: string) =>
+    client.get(`/challans/${id}/pdf`, { responseType: 'blob' }),
 };
