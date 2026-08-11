@@ -1,0 +1,162 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  SALES
+  WAREHOUSE
+  ACCOUNTS
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+  DISTRIBUTOR
+}
+
+enum CustomerStatus {
+  LEAD
+  ACTIVE
+  INACTIVE
+}
+
+enum MovementType {
+  IN
+  OUT
+}
+
+enum ChallanStatus {
+  DRAFT
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String
+  role         Role
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  customers      Customer[]
+  followUpNotes  FollowUpNote[]
+  stockMovements StockMovement[]
+  challans       Challan[]
+  products       Product[]
+
+  @@map("users")
+}
+
+model Customer {
+  id           String         @id @default(uuid())
+  name         String
+  mobile       String
+  email        String
+  businessName String         @map("business_name")
+  gstNumber    String?        @map("gst_number")
+  customerType CustomerType   @map("customer_type")
+  address      String
+  status       CustomerStatus @default(LEAD)
+  followUpDate DateTime?      @map("follow_up_date")
+  notes        String?
+  createdById  String         @map("created_by")
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  createdBy    User           @relation(fields: [createdById], references: [id])
+  followUpNotes FollowUpNote[]
+  challans     Challan[]
+
+  @@map("customers")
+}
+
+model FollowUpNote {
+  id          String   @id @default(uuid())
+  customerId  String   @map("customer_id")
+  note        String
+  createdById String   @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  customer  Customer @relation(fields: [customerId], references: [id])
+  createdBy User     @relation(fields: [createdById], references: [id])
+
+  @@map("follow_up_notes")
+}
+
+model Product {
+  id                String   @id @default(uuid())
+  name              String
+  sku               String   @unique
+  category          String
+  unitPrice         Float    @map("unit_price")
+  currentStock      Int      @default(0) @map("current_stock")
+  minStockAlert     Int      @default(10) @map("min_stock_alert")
+  warehouseLocation String   @map("warehouse_location")
+  createdById       String   @map("created_by")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  createdBy      User            @relation(fields: [createdById], references: [id])
+  stockMovements StockMovement[]
+  challanItems   ChallanItem[]
+
+  @@map("products")
+}
+
+model StockMovement {
+  id              String       @id @default(uuid())
+  productId       String       @map("product_id")
+  quantityChanged Int          @map("quantity_changed")
+  movementType    MovementType @map("movement_type")
+  reason          String
+  createdById     String       @map("created_by")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  product   Product @relation(fields: [productId], references: [id])
+  createdBy User    @relation(fields: [createdById], references: [id])
+
+  @@map("stock_movements")
+}
+
+model Challan {
+  id            String        @id @default(uuid())
+  challanNumber String        @unique @map("challan_number")
+  customerId    String        @map("customer_id")
+  totalQuantity Int           @default(0) @map("total_quantity")
+  totalAmount   Float         @default(0) @map("total_amount")
+  status        ChallanStatus @default(DRAFT)
+  createdById   String        @map("created_by")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+
+  customer  Customer      @relation(fields: [customerId], references: [id])
+  createdBy User          @relation(fields: [createdById], references: [id])
+  items     ChallanItem[]
+
+  @@map("challans")
+}
+
+model ChallanItem {
+  id                   String @id @default(uuid())
+  challanId            String @map("challan_id")
+  productId            String @map("product_id")
+  productNameSnapshot  String @map("product_name_snapshot")
+  productSkuSnapshot   String @map("product_sku_snapshot")
+  productPriceSnapshot Float  @map("product_price_snapshot")
+  quantity             Int
+  lineTotal            Float  @map("line_total")
+
+  challan Challan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("challan_items")
+}
