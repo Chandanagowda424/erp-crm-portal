@@ -264,36 +264,67 @@ This starts PostgreSQL, backend, and frontend containers.
 - No audit log beyond stock movements
 - No multi-warehouse support (single warehouse location per product)
 
+## Bonus Features
+
+| Feature | Status |
+|---------|--------|
+| **PDF Invoice Export** | ✅ Download challan as PDF via `GET /api/challans/:id/pdf` |
+| **Postman Collection** | ✅ `ERP_CRM_API.postman_collection.json` with all endpoints |
+| **GitHub Actions CI** | ✅ `.github/workflows/ci.yml` — type-check + build on push |
+| **Docker Compose** | ✅ PostgreSQL + Backend + Frontend containers |
+
+### Postman Collection
+
+Import `ERP_CRM_API.postman_collection.json` into Postman. The collection:
+- Auto-saves JWT token after login
+- Has all 28+ endpoints organized by module
+- Includes sample request bodies with realistic data
+- Variables: `{{baseUrl}}`, `{{token}}`, `{{customerId}}`, `{{productId}}`, `{{challanId}}`
+
+### PDF Invoice Export
+
+From any challan detail page, click **"📄 Download PDF"** to generate a professional challan invoice with:
+- Company header, challan number, date, status
+- Customer billing information with GST
+- Itemized table with product name, SKU, unit price, quantity, line total
+- Grand total with formatted INR currency
+
 ## Project Structure
 
 ```
 erp-crm/
+├── .github/
+│   └── workflows/
+│       └── ci.yml               # GitHub Actions CI pipeline
 ├── backend/
-│   ├── prisma/              # Schema, migrations, seed
+│   ├── prisma/                  # Schema, migrations, seed
 │   ├── src/
-│   │   ├── config/          # Environment, DB client
-│   │   ├── controllers/     # Request handlers
-│   │   ├── middleware/       # Auth, role, validation, errors
-│   │   ├── routes/           # Express routers
-│   │   ├── schemas/          # Zod validation schemas
-│   │   ├── services/         # Business logic
-│   │   ├── types/            # TypeScript declarations
-│   │   ├── utils/            # JWT, password, pagination
-│   │   └── index.ts          # Express app entry
+│   │   ├── config/              # Environment, DB client
+│   │   ├── controllers/         # Request handlers
+│   │   ├── middleware/          # Auth, role, validation, errors
+│   │   ├── routes/              # Express routers
+│   │   ├── schemas/             # Zod validation schemas
+│   │   ├── services/            # Business logic + Invoice PDF
+│   │   ├── types/               # TypeScript declarations
+│   │   ├── utils/               # JWT, password, pagination
+│   │   └── index.ts             # Express app entry
 │   ├── Dockerfile
 │   └── package.json
 ├── frontend/
 │   ├── src/
-│   │   ├── api/              # Axios client + API modules
-│   │   ├── components/       # Layout, guards, UI components
-│   │   ├── context/          # Auth, Toast providers
-│   │   ├── pages/            # All page components
-│   │   ├── App.tsx           # Router + providers
-│   │   ├── index.css         # Design system
-│   │   └── main.tsx          # Entry point
+│   │   ├── api/                 # Axios client + API modules
+│   │   ├── components/          # Layout, guards, UI components
+│   │   ├── context/             # Auth, Toast providers
+│   │   ├── pages/               # All page components
+│   │   ├── App.tsx              # Router + providers
+│   │   ├── index.css            # Design system (900+ lines)
+│   │   └── main.tsx             # Entry point
 │   ├── Dockerfile
+│   ├── nginx.conf
 │   └── package.json
+├── ERP_CRM_API.postman_collection.json
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
 ```
+
