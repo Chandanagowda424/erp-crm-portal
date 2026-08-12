@@ -257,7 +257,6 @@ This starts PostgreSQL, backend, and frontend containers.
 
 ## Known Limitations
 
-- No export to PDF (could be added with libraries like `pdfkit`)
 - No product image upload (could be added with AWS S3/Cloudinary)
 - No real-time notifications (could be added with WebSockets)
 - No user management UI (users are created via seed script)
