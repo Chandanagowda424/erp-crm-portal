@@ -32,3 +32,12 @@ npm-debug.log*
 
 # Coverage
 coverage/
+
+# Demo Video Recordings
+demo vedio *
+*.mp4
+*.webm
+*.webp
+*.mov
+*.png
+
